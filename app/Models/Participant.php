@@ -12,6 +12,7 @@ class Participant extends Model
         'name',
         'email',
         'phone',
+        'photo',
     ];
 
     public function enrollments(): HasMany
@@ -26,4 +27,3 @@ class Participant extends Model
             ->withTimestamps();
     }
 }
-

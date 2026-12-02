@@ -9,33 +9,33 @@ use Illuminate\Http\Request;
 
 class CourseController extends Controller
 {
-    // Menampilkan data kursus dengan pencarian, filter, dan pagination
-public function index(Request $request)
-{
-    $query = Course::query();
+    // Menampilkan daftar kursus dengan pencarian, filter, dan pagination
+    public function index(Request $request)
+    {
+        $query = Course::query();
 
-    // Fitur pencarian berdasarkan kode dan nama kursus
-    if ($request->filled('q')) {
-        $keyword = trim($request->q);
+        // Pencarian berdasarkan kode dan nama kursus
+        if ($request->filled('q')) {
+            $keyword = trim($request->q);
 
-        $query->where(function ($q) use ($keyword) {
-            $q->where('code', 'like', "%{$keyword}%")
-              ->orWhere('name', 'like', "%{$keyword}%");
-        });
+            $query->where(function ($q) use ($keyword) {
+                $q->where('code', 'like', "%{$keyword}%")
+                    ->orWhere('name', 'like', "%{$keyword}%");
+            });
+        }
+
+        // Filter berdasarkan status
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Pagination 10 data per halaman
+        $courses = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('courses.index', compact('courses'));
     }
-
-    // Filter berdasarkan status kursus
-    if ($request->filled('status')) {
-        $query->where('status', $request->status);
-    }
-
-    // Pagination 10 data per halaman
-    $courses = $query->latest()
-        ->paginate(10)
-        ->withQueryString();
-
-    return view('courses.index', compact('courses'));
-}
 
     // Menampilkan formulir tambah kursus
     public function create()
@@ -44,17 +44,15 @@ public function index(Request $request)
     }
 
     // Menyimpan kursus baru
-    
-public function store(StoreCourseRequest $request)
-{
-    Course::create($request->validated());
+    public function store(StoreCourseRequest $request)
+    {
+        Course::create($request->validated());
 
-    return to_route('courses.index')
-        ->with('success', 'Kursus berhasil ditambahkan.');
-}
+        return to_route('courses.index')
+            ->with('success', 'Kursus berhasil ditambahkan.');
+    }
 
-
-    // Menampilkan detail satu kursus
+    // Menampilkan detail kursus
     public function show(string $id)
     {
         $course = Course::findOrFail($id);
@@ -71,24 +69,20 @@ public function store(StoreCourseRequest $request)
     }
 
     // Menyimpan perubahan kursus
-    
-public function update(UpdateCourseRequest $request, Course $course)
-{
-    $course->update($request->validated());
+    public function update(UpdateCourseRequest $request, Course $course)
+    {
+        $course->update($request->validated());
 
-    return to_route('courses.show', $course)
-        ->with('success', 'Kursus berhasil diperbarui.');
-}
-
+        return to_route('courses.show', $course)
+            ->with('success', 'Kursus berhasil diperbarui.');
+    }
 
     // Menghapus kursus
-    
-public function destroy(Course $course)
-{
-    $course->delete();
+    public function destroy(Course $course)
+    {
+        $course->delete();
 
-    return to_route('courses.index')
-        ->with('success', 'Kursus berhasil dihapus.');
-}
-
+        return to_route('courses.index')
+            ->with('success', 'Kursus berhasil dihapus.');
+    }
 }

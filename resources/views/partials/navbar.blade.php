@@ -1,4 +1,3 @@
-
 <header>
     <!-- Identitas KursusKu -->
     <div style="background: linear-gradient(110deg, #e91e63, #f472b6); color: white; padding: 18px 0;">
@@ -24,7 +23,6 @@
     <nav style="background: #ad1457; padding: 12px 0;">
         <div class="container-fluid px-4 d-flex justify-content-between align-items-center flex-nowrap gap-3">
 
-            <!-- Menu sebelah kiri -->
             <div class="d-flex align-items-center flex-nowrap gap-3"
                  style="white-space: nowrap;">
 
@@ -49,17 +47,27 @@
                     Daftar Kursus
                 </a>
 
+                @auth
+                    <a class="text-white text-decoration-none fw-semibold"
+                       style="font-size: 14px;"
+                       href="{{ route('participants.index') }}">
+                        Daftar Peserta
+                    </a>
+                @endauth
+
                 <a class="text-white text-decoration-none fw-semibold"
                    style="font-size: 14px;"
                    href="{{ route('enrollments.create') }}">
                     Form Pendaftaran
                 </a>
 
-                <a class="text-white text-decoration-none fw-semibold"
-                   style="font-size: 14px;"
-                   href="{{ route('enrollments.index') }}">
-                    Laporan Pendaftaran
-                </a>
+                @auth
+                    <a class="text-white text-decoration-none fw-semibold"
+                       style="font-size: 14px;"
+                       href="{{ route('enrollments.index') }}">
+                        Laporan Pendaftaran
+                    </a>
+                @endauth
 
             </div>
 
@@ -82,15 +90,36 @@
                                 type="button"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false">
-                            Administrator KursusKu
+
+                            {{ auth()->user()->role === 'admin' ? 'Admin' : 'Operator' }}
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end">
+
                             <li>
-                                <a class="dropdown-item" href="/profile">
+                                <span class="dropdown-item-text text-muted"
+                                      style="font-size: 12px;">
+                                    ROLE: {{ strtoupper(auth()->user()->role) }}
+                                </span>
+                            </li>
+
+                            @if (auth()->user()->role === 'admin')
+                                <li>
+                                    <a class="dropdown-item"
+                                       href="{{ route('users.index') }}">
+                                        Kelola Akun
+                                    </a>
+                                </li>
+                            @endif
+
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ route('profile') }}">
                                     Profil Saya
                                 </a>
                             </li>
+
+                            <li><hr class="dropdown-divider"></li>
 
                             <li>
                                 <form action="{{ route('logout') }}" method="POST">
@@ -100,6 +129,7 @@
                                     </button>
                                 </form>
                             </li>
+
                         </ul>
                     </div>
                 @endauth

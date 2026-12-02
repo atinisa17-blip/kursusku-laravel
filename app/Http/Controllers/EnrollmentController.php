@@ -2,58 +2,108 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Models\Participant;
 use App\Models\Course;
 use App\Models\Enrollment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class EnrollmentController extends Controller
 {
-    // Menampilkan form pendaftaran
+    // Menampilkan form pendaftaran Visitor
     public function create()
     {
-        $participants = Participant::orderBy('name')->get();
-
         $courses = Course::where('status', 'open')
             ->orderBy('name')
             ->get();
 
-        return view('enrollments.create', compact('participants', 'courses'));
+        return view('enrollments.create', compact('courses'));
     }
 
-    // Menyimpan pendaftaran peserta
+    // Menyimpan pendaftaran Visitor
     public function store(Request $request)
     {
-        $request->validate([
-            'participant_id' => ['required', 'exists:participants,id'],
+        $validated = $request->validate([
             'course_id' => [
                 'required',
-                'exists:courses,id',
-                Rule::unique('enrollments')->where(
-                    fn ($query) => $query->where(
-                        'participant_id',
-                        $request->participant_id
-                    )
-                ),
+                Rule::exists('courses', 'id')->where('status', 'open'),
+            ],
+            'name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:20'],
+            'photo' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
             ],
         ], [
-            'course_id.unique' => 'Peserta ini sudah terdaftar pada kursus tersebut.',
+            'course_id.required' => 'Silakan pilih kursus.',
+            'course_id.exists' => 'Kursus tidak tersedia atau sudah ditutup.',
+            'name.required' => 'Nama peserta wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'photo.required' => 'Foto peserta wajib diunggah.',
+            'photo.image' => 'File harus berupa gambar.',
+            'photo.mimes' => 'Foto harus berformat JPG, JPEG, PNG, atau WEBP.',
+            'photo.max' => 'Ukuran foto maksimal 2 MB.',
         ]);
 
-        Enrollment::create([
-            'participant_id' => $request->participant_id,
-            'course_id' => $request->course_id,
-            'status' => 'registered',
-        ]);
+        $participant = Participant::where('email', $validated['email'])->first();
+
+        if ($participant) {
+            $alreadyRegistered = Enrollment::where(
+                'participant_id',
+                $participant->id
+            )->where('course_id', $validated['course_id'])->exists();
+
+            if ($alreadyRegistered) {
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'email' => 'Email ini sudah terdaftar pada kursus tersebut.',
+                    ]);
+            }
+        }
+
+        $photoPath = $request->file('photo')->store('participants', 'public');
+
+        try {
+            DB::transaction(function () use ($validated, $participant, $photoPath) {
+                if (!$participant) {
+                    $participant = Participant::create([
+                        'name' => $validated['name'],
+                        'email' => $validated['email'],
+                        'phone' => $validated['phone'] ?? null,
+                        'photo' => $photoPath,
+                    ]);
+                } else {
+                    $participant->update([
+                        'name' => $validated['name'],
+                        'phone' => $validated['phone'] ?? null,
+                        'photo' => $photoPath,
+                    ]);
+                }
+
+                Enrollment::create([
+                    'participant_id' => $participant->id,
+                    'course_id' => $validated['course_id'],
+                    'status' => 'registered',
+                ]);
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($photoPath);
+            throw $e;
+        }
 
         return redirect()
-            ->route('enrollments.index')
-            ->with('success', 'Pendaftaran berhasil disimpan.');
+    ->route('enrollments.create')
+    ->with('success', 'Pendaftaran berhasil dikirim. Terima kasih!');
     }
 
-    // Menampilkan laporan pendaftaran
+    // Menampilkan laporan pendaftaran untuk staff
     public function index()
     {
         $enrollments = Enrollment::with([
