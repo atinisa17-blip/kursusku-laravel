@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\HomeController;
@@ -8,6 +9,8 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\ExportController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 
@@ -20,9 +23,24 @@ Route::resource('enrollments', EnrollmentController::class)
 // Route Admin dan Operator
 Route::middleware(['auth', 'role:admin,operator'])->group(function () {
 
+// Dashboard Analytics
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->name('dashboard');
+
     // Laporan pendaftaran
     Route::get('/enrollments', [EnrollmentController::class, 'index'])
         ->name('enrollments.index');
+
+    // Audit Log Aktivitas
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->name('audit-logs.index');
+
+    // Export data kursus CSV dan PDF
+    Route::get('/export/courses/csv', [ExportController::class, 'coursesCsv'])
+        ->name('export.courses.csv');
+
+    Route::get('/export/courses/pdf', [ExportController::class, 'coursesPdf'])
+        ->name('export.courses.pdf');
 
     // Data peserta: lihat, tambah, edit
     Route::resource('participants', ParticipantController::class)
@@ -55,6 +73,20 @@ Route::middleware(['auth', 'role:admin,operator'])->group(function () {
     // Profil
     Route::get('/profile', [ProfileController::class, 'index'])
         ->name('profile');
+
+        // Export data peserta CSV dan PDF
+Route::get('/export/participants/csv', [ExportController::class, 'participantsCsv'])
+    ->name('export.participants.csv');
+
+Route::get('/export/participants/pdf', [ExportController::class, 'participantsPdf'])
+    ->name('export.participants.pdf');
+
+    // Export data pendaftaran CSV dan PDF
+Route::get('/export/enrollments/csv', [ExportController::class, 'enrollmentsCsv'])
+    ->name('export.enrollments.csv');
+
+Route::get('/export/enrollments/pdf', [ExportController::class, 'enrollmentsPdf'])
+    ->name('export.enrollments.pdf');
 });
 
 // Route khusus Admin

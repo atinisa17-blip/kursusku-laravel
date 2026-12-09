@@ -1,0 +1,7 @@
+﻿Kode,"Nama Kursus",Deskripsi,Biaya,Kuota,"Tanggal Mulai",Status
+DUMMY-003,"Kursus Uji Pagination 3","Data dummy untuk pengujian pagination.",100000,20,"2026-12-01 00:00:00",draft
+DUMMY-006,"Kursus Uji Pagination 6","Data dummy untuk pengujian pagination.",100000,20,"2026-12-01 00:00:00",draft
+DUMMY-009,"Kursus Uji Pagination 9","Data dummy untuk pengujian pagination.",100000,20,"2026-12-01 00:00:00",draft
+DUMMY-012,"Kursus Uji Pagination 12","Data dummy untuk pengujian pagination.",100000,20,"2026-12-01 00:00:00",draft
+AJAX-101,"jQuery dan Ajax","Mempelajari penggunaan jQuery dan Ajax untuk mengirim serta mengambil data dari server tanpa memuat ulang halaman.",450000,20,"2026-11-03 00:00:00",draft
+UI-101,"Bootstrap UI","Mempelajari cara membuat tampilan website yang menarik dan responsif menggunakan Bootstrap.",300000,25,"2026-01-11 00:00:00",draft

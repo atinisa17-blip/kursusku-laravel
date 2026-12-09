@@ -1,5 +1,5 @@
 <header>
-    <!-- Identitas KursusKu -->
+    <!-- IDENTITAS KURSUSKU -->
     <div style="background: linear-gradient(110deg, #e91e63, #f472b6); color: white; padding: 18px 0;">
         <div class="container d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center gap-3">
@@ -19,25 +19,29 @@
         </div>
     </div>
 
-    <!-- Menu navigasi -->
+    <!-- MENU NAVIGASI -->
     <nav style="background: #ad1457; padding: 12px 0;">
         <div class="container-fluid px-4 d-flex justify-content-between align-items-center flex-nowrap gap-3">
 
+            <!-- MENU UTAMA -->
             <div class="d-flex align-items-center flex-nowrap gap-3"
-                 style="white-space: nowrap;">
+                 style="white-space: nowrap; overflow-x: auto;">
 
                 <a class="text-white text-decoration-none fw-semibold"
-                   style="font-size: 14px;" href="/">
+                   style="font-size: 14px;"
+                   href="{{ route('home') }}">
                     Beranda
                 </a>
 
                 <a class="text-white text-decoration-none fw-semibold"
-                   style="font-size: 14px;" href="/#alur-mvc">
+                   style="font-size: 14px;"
+                   href="{{ route('home') }}#alur-mvc">
                     Alur MVC
                 </a>
 
                 <a class="text-white text-decoration-none fw-semibold"
-                   style="font-size: 14px;" href="/#katalog">
+                   style="font-size: 14px;"
+                   href="{{ route('home') }}#katalog">
                     Kursus Pilihan
                 </a>
 
@@ -46,14 +50,6 @@
                    href="{{ route('courses.index') }}">
                     Daftar Kursus
                 </a>
-
-                @auth
-                    <a class="text-white text-decoration-none fw-semibold"
-                       style="font-size: 14px;"
-                       href="{{ route('participants.index') }}">
-                        Daftar Peserta
-                    </a>
-                @endauth
 
                 <a class="text-white text-decoration-none fw-semibold"
                    style="font-size: 14px;"
@@ -64,6 +60,12 @@
                 @auth
                     <a class="text-white text-decoration-none fw-semibold"
                        style="font-size: 14px;"
+                       href="{{ route('participants.index') }}">
+                        Daftar Peserta
+                    </a>
+
+                    <a class="text-white text-decoration-none fw-semibold"
+                       style="font-size: 14px;"
                        href="{{ route('enrollments.index') }}">
                         Laporan Pendaftaran
                     </a>
@@ -71,7 +73,7 @@
 
             </div>
 
-            <!-- Tombol sebelah kanan -->
+            <!-- BAGIAN KANAN -->
             <div class="d-flex align-items-center flex-nowrap gap-2"
                  style="white-space: nowrap;">
 
@@ -91,18 +93,28 @@
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false">
 
-                            {{ auth()->user()->role === 'admin' ? 'Admin' : 'Operator' }}
+                            {{ auth()->user()->role === 'admin' ? 'Administrator KursusKu' : 'Operator KursusKu' }}
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-end">
 
+                            <!-- DASHBOARD -->
                             <li>
-                                <span class="dropdown-item-text text-muted"
-                                      style="font-size: 12px;">
-                                    ROLE: {{ strtoupper(auth()->user()->role) }}
-                                </span>
+                                <a class="dropdown-item"
+                                   href="{{ route('dashboard') }}">
+                                    Dashboard
+                                </a>
                             </li>
 
+                            <!-- PROFIL SAYA -->
+                            <li>
+                                <a class="dropdown-item"
+                                   href="{{ route('profile') }}">
+                                    Profil Saya
+                                </a>
+                            </li>
+
+                            <!-- KELOLA AKUN KHUSUS ADMIN -->
                             @if (auth()->user()->role === 'admin')
                                 <li>
                                     <a class="dropdown-item"
@@ -112,15 +124,17 @@
                                 </li>
                             @endif
 
+                            <!-- AUDIT LOG -->
                             <li>
                                 <a class="dropdown-item"
-                                   href="{{ route('profile') }}">
-                                    Profil Saya
+                                   href="{{ route('audit-logs.index') }}">
+                                    Audit Log
                                 </a>
                             </li>
 
                             <li><hr class="dropdown-divider"></li>
 
+                            <!-- LOGOUT -->
                             <li>
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
@@ -134,7 +148,7 @@
                     </div>
                 @endauth
 
-                <a href="/#katalog"
+                <a href="{{ route('home') }}#katalog"
                    class="btn btn-light fw-semibold px-3"
                    style="color: #c2185b; font-size: 14px;">
                     Lihat Program

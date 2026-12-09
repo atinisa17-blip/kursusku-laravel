@@ -50,6 +50,24 @@
         background: #684b5e;
     }
 
+    .btn-csv {
+        background: #26966b;
+    }
+
+    .btn-csv:hover {
+        background: #19764f;
+        color: white;
+    }
+
+    .btn-pdf {
+        background: #dc5264;
+    }
+
+    .btn-pdf:hover {
+        background: #b93649;
+        color: white;
+    }
+
     .table-wrapper {
         width: 100%;
         overflow-x: auto;
@@ -281,6 +299,22 @@
             </a>
 
         </form>
+
+        <!-- Tombol Export -->
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ route('export.courses.csv', request()->only('q', 'status')) }}"
+               class="btn-kursus btn-csv">
+                Export CSV
+            </a>
+
+            <a href="{{ route('export.courses.pdf', request()->only('q', 'status')) }}"
+               class="btn-kursus btn-pdf">
+                Export PDF
+            </a>
+
+        </div>
+
     </div>
 
     <!-- Tabel daftar kursus -->

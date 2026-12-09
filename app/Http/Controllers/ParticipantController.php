@@ -9,9 +9,24 @@ use Illuminate\Validation\Rule;
 
 class ParticipantController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $participants = Participant::latest()->paginate(10);
+        $query = Participant::query();
+
+        // Filter berdasarkan nama, email, atau telepon
+        if ($request->filled('q')) {
+            $keyword = trim($request->q);
+
+            $query->where(function ($q) use ($keyword) {
+                $q->where('name', 'like', "%{$keyword}%")
+                    ->orWhere('email', 'like', "%{$keyword}%")
+                    ->orWhere('phone', 'like', "%{$keyword}%");
+            });
+        }
+
+        $participants = $query->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         return view('participants.index', compact('participants'));
     }

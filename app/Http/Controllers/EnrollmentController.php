@@ -99,17 +99,39 @@ class EnrollmentController extends Controller
         }
 
         return redirect()
-    ->route('enrollments.create')
-    ->with('success', 'Pendaftaran berhasil dikirim. Terima kasih!');
+            ->route('enrollments.create')
+            ->with('success', 'Pendaftaran berhasil dikirim. Terima kasih!');
     }
 
-    // Menampilkan laporan pendaftaran untuk staff
-    public function index()
+    // Menampilkan laporan pendaftaran untuk Admin dan Operator
+    public function index(Request $request)
     {
-        $enrollments = Enrollment::with([
+        $query = Enrollment::with([
             'participant',
-            'course'
-        ])->latest()->get();
+            'course',
+        ]);
+
+        if ($request->filled('q')) {
+            $keyword = trim($request->q);
+
+            $query->where(function ($q) use ($keyword) {
+                $q->whereHas('participant', function ($participantQuery) use ($keyword) {
+                    $participantQuery
+                        ->where('name', 'like', "%{$keyword}%")
+                        ->orWhere('email', 'like', "%{$keyword}%");
+                })->orWhereHas('course', function ($courseQuery) use ($keyword) {
+                    $courseQuery
+                        ->where('name', 'like', "%{$keyword}%")
+                        ->orWhere('code', 'like', "%{$keyword}%");
+                });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $enrollments = $query->latest()->get();
 
         return view('enrollments.index', compact('enrollments'));
     }
